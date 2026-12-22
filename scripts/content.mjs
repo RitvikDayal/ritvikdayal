@@ -49,9 +49,9 @@ export const work = [
   {
     id: 'incidents',
     n: '01',
-    tag: 'Doxel · 2025',
-    title: ['AI incident-investigation', 'platform'],
-    body: 'LLM agents with 22+ tools investigate PagerDuty incidents on their own and post root-cause analysis straight to Slack.',
+    tag: 'AI operations · 2025',
+    title: ['Production incidents,', 'investigated by agents'],
+    body: 'Each alert cost an engineer 15–60 minutes of digging. LLM agents with 22+ tools now investigate it and post the root cause to chat.',
     stats: [
       { value: '< 3 min', caption: ['Average investigation,', 'vs 15–60 manual'], tone: 'cyan' },
       { value: '$0.10–0.40', caption: ['Per incident, against', '~$25 of engineer time'], tone: 'text' },
@@ -61,9 +61,9 @@ export const work = [
   {
     id: 'bim',
     n: '02',
-    tag: 'Doxel · 2025',
-    title: ['Browser-based BIM', 'authoring & review'],
-    body: 'One web app in place of three desktop tools: a three.js viewer for 50,000+ element models, a 2D floor-plan editor, PostGIS zone geometry.',
+    tag: '3D on the web · 2025',
+    title: ['Three desktop tools,', 'one browser app'],
+    body: 'Reviewing large 3D models took three desktop tools. One web app replaced them: a three.js viewer, a 2D plan editor, PostGIS geometry.',
     stats: [
       { value: '50,000+', caption: ['Model elements,', 'rendered in-browser'], tone: 'cyan' },
       { value: ['3 ', { mono: '→' }, ' 1'], caption: ['Desktop tools folded', 'into one web app'], tone: 'amber' },
@@ -73,7 +73,7 @@ export const work = [
   {
     id: 'unglamorous',
     n: '03',
-    tag: 'Doxel · 2023–25',
+    tag: 'Platform · 2023–25',
     title: ['The unglamorous half:', 'cost, latency, CVEs'],
     body: 'Synchronous APIs moved to async Kubernetes jobs, compute right-sized with Terraform, and the security checks that supported SOC 2.',
     stats: [
@@ -85,7 +85,7 @@ export const work = [
   {
     id: 'sandbox',
     n: '04',
-    tag: 'GeeksforGeeks · 2022',
+    tag: 'Developer tools · 2022',
     title: ['Code execution around', 'an existing compiler'],
     body: 'An execution server that wraps the compiler in a Docker sandbox and isolates multi-language runs. Wrap the compiler, don’t rebuild it.',
     stats: [
@@ -129,7 +129,7 @@ export const stack = [
 ];
 
 export const recognition = [
-  { id: 'award', title: ['Exceptional Innovation and', 'Advancement in AI'], when: 'Q1 2026', body: ['Company-wide award at Doxel,', 'recognising the AI platform work.'] },
+  { id: 'award', title: ['Exceptional Innovation and', 'Advancement in AI'], when: 'Q1 2026', body: ['Company-wide award,', 'recognising the AI platform work.'] },
   { id: 'sih', title: ['Smart India Hackathon,', 'winner'], when: 'Jan 2020', body: ['Led development of a tool to analyse', 'and visualise CDR and IPDR data.'] },
 ];
 
