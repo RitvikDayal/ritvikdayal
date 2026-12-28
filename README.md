@@ -51,6 +51,8 @@ The full write-ups, with the numbers behind them, are on [ritvikdayal.github.io]
   <a href="https://github.com/RitvikDayal/featherwall"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/source-featherwall-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/source-featherwall-light.svg"><img src="./assets/source-featherwall-dark.svg" width="410" alt="FeatherWall: live wallpapers for Windows that don't eat your laptop. One process, no browser engine, no launcher, no account. C#, Windows 10 and 11, MIT. 7 MB for the whole application. winget install RitvikDayal.FeatherWall"></picture></a><a href="https://github.com/RitvikDayal/whetstone"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/source-whetstone-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/source-whetstone-light.svg"><img src="./assets/source-whetstone-dark.svg" width="410" alt="Whetstone: evidence-gated project improvement. Point it at a repository and it finds real, evidence-backed issues in the code and in the running app. Hunt, reproduce, falsify, grade. It never merges and it never deploys. Python CLI, pre-release."></picture></a>
 </p>
 
+[SpaceLaunch](https://github.com/RitvikDayal/spacelaunch) is an open source Skydive alternative for Windows and Mac, in Rust. Talk to it: it works in your apps, keeps track of your AI sessions and repeats what you teach it. [See it work](https://ritvikdayal.github.io/spacelaunch/).
+
 Also [paginate-fastapi](https://github.com/RitvikDayal/paginate-fastapi), a small pagination library for FastAPI, on PyPI.
 
 <br>
