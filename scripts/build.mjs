@@ -32,9 +32,10 @@ const mix = (a, b, k) => {
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join('');
 };
 const hair = (t, extra = {}) => ({ stroke: t.hair, 'stroke-opacity': t.hairOpacity, 'stroke-width': 2, ...extra });
-const toneOf = (t, tone) => (tone === 'cyan' ? t.cyan : tone === 'amber' ? t.amber : t.text);
+const toneOf = (t, tone) => (tone === 'cyan' ? t.cyan : tone === 'amber' && !t.quiet ? t.amber : t.text);
 
 function panel(doc, t, w, h) {
+  if (t.quiet) return void doc.add(line(0, 1, w, 1, hair(t, { 'stroke-opacity': t.hairOpacity * 1.8 })));
   doc.add(rect(0, 0, w, h, { fill: t.panel }));
   doc.add(rect(1, 1, w - 2, h - 2, { fill: 'none', ...hair(t) }));
 }
@@ -71,130 +72,29 @@ function chips(doc, t, labels, { x, y, maxWidth, size = 16, h = 40, gap = 10, st
 }
 
 // ---------------------------------------------------------------------------------------------------------
-// The seven-layer stack: seven plates in two-point perspective with the eye level on the middle plate, so
-// plates above show their undersides and plates below show their tops. 02-06 are lit, 01 and 07 are outlines.
-function stack(doc, t, { cx, cy, A, p, th, s = 0.64, id = 's' }) {
-  const dark = t.name === 'dark';
-  const s2 = s / (2 - s);
-  const pts = (a) => a.map((q) => `${n(q[0])},${n(q[1])}`).join(' ');
-  const poly = (a, at) => `<polygon points="${pts(a)}" ${at}/>`;
-  const pl = (a, at) => `<polyline points="${pts(a)}" fill="none" ${at}/>`;
-  let gid = 0;
-  const lg = (x1, y1, x2, y2, c1, c2) => {
-    const gidStr = `${id}g${++gid}`;
-    doc.def(`<linearGradient id="${gidStr}" gradientUnits="userSpaceOnUse" x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`);
-    return `url(#${gidStr})`;
-  };
-  const geo = (k) => {
-    const yc = (k - 4) * p;
-    const y0 = yc - th / 2;
-    const y1 = yc + th / 2;
-    const face = (sign) => [[cx, cy + y0], [cx + sign * A, cy + s * y0], [cx + sign * A, cy + s * y1], [cx, cy + y1]];
-    const ye = k < 4 ? y1 : y0;
-    return { left: face(-1), right: face(1), flat: [[cx, cy + ye], [cx + A, cy + s * ye], [cx, cy + s2 * ye], [cx - A, cy + s * ye]], y0, y1, ye, yc };
-  };
-  const lit = (k) => {
-    const heat = [1, 0.8, 0.6][Math.abs(k - 4)];
-    if (dark) {
-      return { heat, l0: mix('#3fb4d8', '#e6f9ff', heat), l1: mix('#1f86a8', '#7fdcfa', heat), r0: mix('#2a9cc0', '#a8ecff', heat), r1: mix('#135f7b', '#3fb0da', heat) };
-    }
-    const base = mix('#7cc4d9', '#0a7d9c', heat);
-    return { heat, l0: mix(base, '#ffffff', 0.12), l1: base, r0: mix(base, '#04303d', 0.16), r1: mix(base, '#04303d', 0.3) };
-  };
-  const out = [];
-  if (dark) {
-    doc.def(`<radialGradient id="${id}glow" cx="${n(cx)}" cy="${n(cy)}" r="${n(A * 1.9)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${t.cyan}" stop-opacity="0.2"/><stop offset="0.55" stop-color="${t.cyan}" stop-opacity="0.06"/><stop offset="1" stop-color="${t.cyan}" stop-opacity="0"/></radialGradient>`);
-    out.push(circle(cx, cy, A * 1.9, { fill: `url(#${id}glow)` }));
-  }
-  const edge = dark ? `stroke="${t.cyan}" stroke-opacity="0.6"` : `stroke="${t.text}" stroke-opacity="0.4"`;
-  const sw = Math.max(1.6, A / 80);
-  const paper = dark ? ['#06131b', '#0b151d', '#080f15'] : ['#eef3f6', '#e9eef2', '#e1e7ec'];
-  for (const k of [1, 2, 3, 7, 6, 5, 4]) {
-    const G = geo(k);
-    const isLit = k >= 2 && k <= 6;
-    if (k !== 4) {
-      const amt = isLit ? [0, 0.26, 0.18][Math.abs(k - 4)] : 0.1;
-      const tint = dark ? t.cyan : '#0a7d9c';
-      out.push(poly(G.flat, `fill="${lg(cx, cy + G.ye, cx, cy + s2 * G.ye, mix(paper[0], tint, amt * 0.5), mix(paper[0], tint, amt))}"`));
-      if (!isLit) out.push(poly(G.flat, `fill="none" ${edge.replace(/opacity="[\d.]+"/, `opacity="${dark ? 0.34 : 0.22}"`)} stroke-width="${n(sw * 0.8)}" stroke-linejoin="miter"`));
-    }
-    if (isLit) {
-      const c = lit(k);
-      out.push(poly(G.left, `fill="${lg(cx, 0, cx - A, 0, c.l0, c.l1)}"`));
-      out.push(poly(G.right, `fill="${lg(cx, 0, cx + A, 0, c.r0, c.r1)}"`));
-      out.push(pl([[cx - A, cy + s * G.y0], [cx, cy + G.y0], [cx + A, cy + s * G.y0]], `stroke="#ffffff" stroke-opacity="${n(dark ? 0.5 + 0.45 * c.heat : 0.7)}" stroke-width="${n(sw * 0.8)}"`));
-    } else {
-      out.push(poly(G.left, `fill="${paper[1]}"`), poly(G.right, `fill="${paper[2]}"`));
-      out.push(poly(G.left, `fill="none" ${edge} stroke-width="${n(sw)}" stroke-linejoin="miter"`), poly(G.right, `fill="none" ${edge} stroke-width="${n(sw)}" stroke-linejoin="miter"`));
-    }
-  }
-  doc.add(out);
-  return { geo, s, top: cy - 3 * p - th / 2, bottom: cy + 3 * p + th / 2, rest: cy - p / 2 };
-}
-
-// ---------------------------------------------------------------------------------------------------------
+// The hero: the name small, the pitch large, one number as proof. The sidebar already shows the name.
 function hero(t) {
-  const H = 536;
-  const doc = new Doc({ width: FULL, height: H, title: `${content.person.name.join(' ')} - ${content.person.title}. ${content.person.line.join(' ')}` });
-  const dark = t.name === 'dark';
-  const w = FULL_R;
-  doc.add(rect(0, 0, w, H, { fill: t.panel }));
-  if (dark) {
-    doc.def(`<radialGradient id="haze" cx="${n(FULL * 0.7)}" cy="0" r="620" gradientUnits="userSpaceOnUse" gradientTransform="scale(1 0.62)"><stop offset="0" stop-color="${t.cyan}" stop-opacity="0.1"/><stop offset="1" stop-color="${t.cyan}" stop-opacity="0"/></radialGradient>`);
-    doc.add(rect(0, 0, w, H, { fill: 'url(#haze)' }));
-  }
-  // A fine dot grid behind the stack, fading out to the left: the site's LCD field.
-  doc.def(`<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="7" y="7" width="2" height="2" fill="${t.text}"/></pattern>`);
-  doc.def('<linearGradient id="fade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.45" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>');
-  doc.def(`<mask id="fadeMask" maskUnits="userSpaceOnUse" x="510" y="0" width="${n(w - 510)}" height="${H}"><rect x="510" y="0" width="${n(w - 510)}" height="${H}" fill="url(#fade)"/></mask>`);
-  doc.add(`<g mask="url(#fadeMask)" opacity="${dark ? 0.16 : 0.2}"><rect x="510" y="24" width="${n(w - 510 - 18)}" height="366" fill="url(#dots)"/></g>`);
-  doc.add(rect(1, 1, w - 2, H - 2, { fill: 'none', ...hair(t) }));
-  // The site's progress line, cyan running to amber.
-  doc.def(`<linearGradient id="progress" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${t.cyan}"/><stop offset="1" stop-color="${t.amber}"/></linearGradient>`);
-  doc.add(rect(0, 0, 430, 3, { fill: 'url(#progress)' }));
-
+  const p = content.person;
   const left = 58;
-  doc.add(rect(left, 56, 9, 9, { fill: t.cyan }));
-  doc.text(up(content.person.title), { ...type('label', 16), x: left + 24, y: 66, fill: t.muted });
-  doc.text(content.person.name[0], { ...type('displayLight', 172), x: left - 8, y: 214, fill: t.text });
-  doc.text(content.person.name[1], { ...type('display', 172), x: left - 8, y: 356, fill: t.cyan });
-
-  // The stack with its seven labels.
-  const cx = 800;
-  const cy = 208;
-  const A = 168;
-  const p = 46;
-  const th = 25;
-  const S = stack(doc, t, { cx, cy, A, p, th });
-  const lx = cx + A + 30;
-  content.layers.forEach((layer, i) => {
-    const y = cy + S.s * (i + 1 - 4) * p;
-    doc.add(line(cx + A + 6, y, lx - 8, y, { stroke: layer.mine ? t.cyan : t.hair, 'stroke-opacity': layer.mine ? 0.7 : t.hairOpacity * 2.4, 'stroke-width': 1.5 }));
-    const idx = doc.text(layer.n, { ...type('labelStrong', 14, { tracking: 14 * 0.16 }), x: lx, y: y + 5, fill: layer.mine ? t.cyanText : t.muted });
-    doc.text(up(layer.name), { ...type('label', 14, { tracking: 14 * 0.22 }), x: idx.x1 + 12, y: y + 5, fill: layer.mine ? t.text : t.muted });
-  });
-  // "The middle five", bracketed.
-  const by0 = cy + S.s * (2 - 4) * p - 12;
-  const by1 = cy + S.s * (6 - 4) * p + 12;
-  const bx = w - 36;
-  doc.add(path(`M${n(bx - 8)} ${n(by0)}H${n(bx)}V${n(by1)}H${n(bx - 8)}`, { fill: 'none', stroke: t.cyan, 'stroke-opacity': 0.75, 'stroke-width': 1.5 }));
-  const cap = doc.textSvg(up('The middle five'), { ...type('label', 12, { tracking: 12 * 0.3 }), x: 0, y: 0, anchor: 'middle', fill: t.cyanText });
-  doc.add(`<g transform="translate(${n(bx + 17)} ${n((by0 + by1) / 2)}) rotate(90)">${cap.svg}</g>`);
-
-  // The signal: one amber point travelling down the front edge and back. Its resting place is the base
-  // state, so the picture is complete where animation does not run.
-  const dot = 6.5;
-  doc.add(line(cx, S.top - 16, cx, S.bottom + 16, { stroke: t.amber, 'stroke-opacity': dark ? 0.5 : 0.55, 'stroke-width': 1.5 }));
-  doc.def(`<radialGradient id="halo"><stop offset="0" stop-color="${t.amber}" stop-opacity="${dark ? 0.7 : 0.28}"/><stop offset="1" stop-color="${t.amber}" stop-opacity="0"/></radialGradient>`);
-  const down = S.bottom + 8 - S.rest;
-  const upBy = S.rest - (S.top - 8);
-  doc.style(`.sig{animation:sig 9s cubic-bezier(.45,0,.55,1) infinite}@keyframes sig{0%,100%{transform:translateY(0)}38%{transform:translateY(${n(down)}px)}84%{transform:translateY(${n(-upBy)}px)}}@media (prefers-reduced-motion:reduce){.sig{animation:none}}`);
-  doc.add(group([circle(cx, S.rest, dot * 3.4, { fill: 'url(#halo)' }), circle(cx, S.rest, dot, { fill: dark ? '#ffd7b0' : t.amber }), circle(cx, S.rest, dot * 0.45, { fill: dark ? '#fff6e8' : '#ffffff', 'fill-opacity': dark ? 1 : 0.85 })], { class: 'sig' }));
-
-  // The line under it all, large enough to survive a phone.
-  doc.add(line(left, 408, w - left, 408, hair(t, { 'stroke-width': 1.5 })));
-  doc.text(content.person.line[0], { ...type('body', 37), x: left, y: 458, fill: t.body });
-  doc.text(content.person.line[1], { ...type('bodyStrong', 37), x: left, y: 504, fill: t.text });
+  const w = FULL_R;
+  const H = 272;
+  const s = p.proof;
+  const doc = new Doc({ width: FULL, height: H, title: `${p.name.join(' ')}, ${p.title}. ${p.pitch.join(' ')} ${s.value} ${s.caption.join(' ')}.` });
+  panel(doc, t, w, H);
+  if (!t.quiet) {
+    doc.def(`<linearGradient id="progress" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${t.cyan}"/><stop offset="1" stop-color="${t.amber}"/></linearGradient>`);
+    doc.add(rect(0, 0, 430, 3, { fill: 'url(#progress)' }));
+  }
+  doc.add(rect(left, 54, 9, 9, { fill: t.cyan }));
+  doc.text(up(`${p.name.join(' ')} · ${p.title}`), { ...type('label', 16), x: left + 24, y: 64, fill: t.muted });
+  const size = 56;
+  p.pitch.forEach((ln, i) => doc.text(ln, { ...type('display', size), x: left - 3, y: 146 + i * 62, fill: t.text }));
+  const sx = left + Math.max(...p.pitch.map((ln) => measure(ln, type('display', size)))) + 52;
+  doc.add(line(sx, 44, sx, H - 44, hair(t)));
+  const x = sx + 48;
+  if (x + measure(s.value, type('number', 72)) > w - 40) throw new Error('hero: the number does not fit');
+  doc.text(s.value, { ...type('number', 72), x: x - 2, y: 146, fill: toneOf(t, s.tone) });
+  s.caption.forEach((ln, j) => doc.text(up(ln), { ...type('label', 15, { tracking: 15 * 0.2 }), x, y: 186 + j * 26, fill: t.muted }));
   return doc;
 }
 
@@ -326,7 +226,7 @@ function recognitionCard(t, r) {
   const H = 248;
   const doc = new Doc({ width: CARD, height: H, title: `${r.title.join(' ')} (${r.when}). ${r.body.join(' ')}` });
   panel(doc, t, CARD_R, H);
-  doc.add(rect(0, 0, CARD_R, 3, { fill: t.amber }));
+  if (!t.quiet) doc.add(rect(0, 0, CARD_R, 3, { fill: t.amber }));
   doc.text(up(r.when), { ...type('labelStrong', 16.5, { tracking: 16.5 * 0.2 }), x: CR, y: 66, anchor: 'end', fill: t.amber });
   r.title.forEach((ln, i) => doc.text(ln, { ...type('heading', 33), x: CL, y: 72 + i * 40, fill: t.text }));
   r.body.forEach((ln, i) => doc.text(ln, { ...type('body', 25), x: CL, y: 168 + i * 34, fill: t.body }));

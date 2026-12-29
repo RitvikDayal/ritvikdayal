@@ -42,11 +42,18 @@ export const THEMES = {
   },
 };
 
-export const themes = Object.values(THEMES);
+// Quiet: no filled panels, the page shows through; grey for everything but one brass accent.
+// Tokens are checked against GitHub's own page colours, since nothing sits on a panel.
+export const QUIET = {
+  dark: { ...THEMES.dark, quiet: true, panel: 'none', text: '#f0f6fc', body: '#9198a1', muted: '#8b949e', pageMuted: '#8b949e', hair: '#f0f6fc', hairOpacity: 0.16, cyan: '#d9b77e', cyanText: '#d9b77e', cyanSoft: '#d9b77e', amber: '#8b949e', onAmber: '#0d1117', glow: 0 },
+  light: { ...THEMES.light, quiet: true, panel: 'none', text: '#1f2328', body: '#59636e', muted: '#59636e', pageMuted: '#59636e', hair: '#1f2328', hairOpacity: 0.16, cyan: '#8a5a12', cyanText: '#8a5a12', cyanSoft: '#8a5a12', amber: '#59636e', onAmber: '#ffffff', glow: 0 },
+};
+
+export const themes = Object.values(QUIET);
 
 // Type roles. Sizes are in viewBox units; tracking is a fraction of the size, like CSS em.
 export const TYPE = {
-  display: { font: 'archivo-700', tracking: -0.03 },
+  display: { font: 'archivo-300', tracking: -0.03 },
   displayLight: { font: 'archivo-300', tracking: -0.03 },
   heading: { font: 'archivo-700', tracking: -0.02 },
   body: { font: 'archivo-400', tracking: 0 },
