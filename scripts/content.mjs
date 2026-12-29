@@ -5,7 +5,10 @@ export const person = {
   name: ['Ritvik', 'Dayal'],
   title: 'Senior Software Engineer',
   line: ['Seven layers between a tap and an answer.', 'I hold up the middle five.'],
-};
+  // The plainer hero: what he does, in two lines.
+  // The slim top strip: the sidebar already shows name, photo and bio, so this says what they don't.
+  pitch: ['I turn manual work into', 'systems that run themselves.'],
+  proof: { value: '3,300+', caption: ['Downloads of my', 'open source tools'], tone: 'cyan' },};
 
 // The seven layers from the site's hero. `mine` marks the middle five.
 export const layers = [
@@ -26,7 +29,9 @@ export const links = [
 
 export const sections = [
   { id: 'who', n: '01', label: 'Who', headline: ['I build the layers', 'you never see fail.'] },
-  { id: 'work', n: '02', label: 'Selected work', headline: ['Things I proposed,', 'built, and shipped.'] },
+  { id: 'projects', n: '01', label: 'Projects', headline: ['Built after hours,', 'installed by strangers.'] },
+  { id: 'impact', n: '02', label: 'Accomplishments', headline: ['What the work added up to.'] },
+  { id: 'work', n: '03', label: 'Selected work', headline: ['Things I proposed,', 'built, and shipped.'] },
   { id: 'source', n: '03', label: 'Open source', headline: ['Shipping to strangers', 'is a different job.'] },
   { id: 'stack', n: '04', label: 'Stack', headline: ['The tools, by layer.'] },
   { id: 'signal', n: '05', label: 'Signal', headline: ['The public half.'] },
@@ -98,6 +103,19 @@ export const work = [
 
 export const source = [
   {
+    id: 'spacelaunch',
+    tag: 'Rust · Windows · macOS · Linux · MIT',
+    title: ['SpaceLaunch'],
+    href: 'https://github.com/RitvikDayal/spacelaunch',
+    body: 'Talk to your computer and it works in your apps, with any AI or a local model. It also runs your Claude Code and Codex sessions and learns your tasks.',
+    stats: [
+      { value: '450+', caption: ['Downloads in its', 'first week'], tone: 'cyan' },
+      { value: '21', caption: ['Releases in', 'seven days'], tone: 'text' },
+    ],
+    code: 'You approve each app. It asks before anything risky.',
+    codeIsProse: true,
+  },
+  {
     id: 'featherwall',
     tag: 'C# · Windows 10 / 11 · MIT',
     title: ['FeatherWall'],
@@ -105,7 +123,7 @@ export const source = [
     body: 'Live wallpapers for Windows that don’t eat your laptop. One\u00a0process. No browser engine, no launcher, no account.',
     stats: [
       { value: '7 MB', caption: ['The whole', 'application'], tone: 'cyan' },
-      { value: '0', caption: ['Browser engines', 'bundled'], tone: 'text' },
+      { value: '2,800+', caption: ['Downloads,', 'on winget too'], tone: 'text' },
     ],
     code: 'winget install RitvikDayal.FeatherWall',
   },
@@ -117,6 +135,16 @@ export const source = [
     body: 'Evidence-gated project improvement. Point it at a repository and it finds real, evidence-backed issues in the code and in the running app.',
     steps: ['Hunt', 'Reproduce', 'Falsify', 'Grade'],
     code: 'It never merges and it never deploys.',
+    codeIsProse: true,
+  },
+  {
+    id: 'memorypalace',
+    tag: 'Claude Code · Obsidian · macOS, Linux',
+    title: ['MemoryPalace'],
+    href: 'https://github.com/RitvikDayal/MemoryPalace',
+    body: 'Infinite memory for Claude Code. Your notes never fill up: Claude reads the ones it needs and picks up where you stopped.',
+    steps: ['Vault', 'Skills', 'Review', 'Terminal'],
+    code: 'One installer. Plain Markdown notes you keep.',
     codeIsProse: true,
   },
 ];
@@ -134,7 +162,7 @@ export const recognition = [
 ];
 
 export const footer = {
-  headline: 'Got a layer that needs holding up?',
+  headline: 'Got something that needs building?',
   body: ['AI platforms, distributed backends, cloud architecture,', 'or the security work nobody volunteers for.'],
   sign: 'Ritvik Dayal · Noida, India',
 };
